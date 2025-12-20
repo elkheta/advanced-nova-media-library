@@ -321,11 +321,23 @@ export default {
     },
 
     /**
+     * Check if drag event contains files (external drag)
+     */
+    isExternalDrag(e) {
+      if (!e.dataTransfer) return false;
+      // Check if the drag contains files from outside
+      return e.dataTransfer.types && e.dataTransfer.types.includes('Files');
+    },
+
+    /**
      * Handle drag over event
      */
     onDragOver(e) {
       if (!this.editable) return;
-      this.isDragging = true;
+      // Only show drop zone for external file drags, not internal reordering
+      if (this.isExternalDrag(e)) {
+        this.isDragging = true;
+      }
     },
 
     /**
@@ -345,6 +357,9 @@ export default {
     onDrop(e) {
       if (!this.editable) return;
       this.isDragging = false;
+
+      // Only handle external file drops, not internal reordering
+      if (!this.isExternalDrag(e)) return;
 
       const files = e.dataTransfer.files;
       if (files.length === 0) return;
