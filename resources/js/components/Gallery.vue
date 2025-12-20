@@ -1,5 +1,13 @@
 <template>
-  <div class="gallery" :class="{editable}" @mouseover="mouseOver = true" @mouseout="mouseOver = false">
+  <div 
+    class="gallery" 
+    :class="{editable, 'drag-over': isDragging}" 
+    @mouseover="mouseOver = true" 
+    @mouseout="mouseOver = false"
+    @dragover.prevent="onDragOver"
+    @dragleave.prevent="onDragLeave"
+    @drop.prevent="onDrop"
+  >
     <cropper
       v-if="field.type === 'media' && editable"
       :image="cropImage"
@@ -97,7 +105,8 @@ export default {
       customPropertiesImageIndex: null,
       singleComponent: this.field.type === 'media' ? SingleMedia : SingleFile,
       uploading: false,
-      uploadProgress: 0
+      uploadProgress: 0,
+      isDragging: false
     };
   },
   computed: {
@@ -309,6 +318,44 @@ export default {
           file_size: file.size,
         };
       });
+    },
+
+    /**
+     * Handle drag over event
+     */
+    onDragOver(e) {
+      if (!this.editable) return;
+      this.isDragging = true;
+    },
+
+    /**
+     * Handle drag leave event
+     */
+    onDragLeave(e) {
+      if (!this.editable) return;
+      // Only set isDragging to false if we're leaving the gallery container
+      if (e.target.classList.contains('gallery')) {
+        this.isDragging = false;
+      }
+    },
+
+    /**
+     * Handle drop event
+     */
+    onDrop(e) {
+      if (!this.editable) return;
+      this.isDragging = false;
+
+      const files = e.dataTransfer.files;
+      if (files.length === 0) return;
+
+      // Process each dropped file
+      Array.from(files).forEach(file => {
+        const blobFile = new Blob([file], {type: file.type});
+        blobFile.lastModifiedDate = new Date();
+        blobFile.name = file.name;
+        this.readFile(blobFile);
+      });
     }
   },
   mounted: function () {
@@ -330,9 +377,45 @@ export default {
 
 <style lang="scss">
 .gallery {
+  position: relative;
+  transition: all 0.2s ease;
+
   &.editable {
     .gallery-item {
       cursor: grab;
+    }
+
+    &.drag-over {
+      background-color: rgba(var(--colors-primary-500), 0.05);
+      border: 2px dashed rgba(var(--colors-primary-500), 0.4);
+      border-radius: 8px;
+      padding: 1rem;
+      
+      &::before {
+        content: 'Drop files here';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: rgba(var(--colors-primary-500), 0.7);
+        pointer-events: none;
+        z-index: 10;
+      }
+
+      &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(255, 255, 255, 0.9);
+        border-radius: 8px;
+        pointer-events: none;
+        z-index: 5;
+      }
     }
   }
 }
