@@ -14,7 +14,7 @@
         "object-to-formdata": "^1.5.2",
         "resolve-url-loader": "2.3.1",
         "sass": "^1.19.0",
-        "sass-loader": "^13.0.0",
+        "sass-loader": "7.*",
         "vue-loader": "^16.2.0",
         "vue-template-compiler": "^2.6.10",
         "webpack": "^5.104.1"
@@ -31,7 +31,7 @@
         "slug": "^0.9.1",
         "uid": "^2.0.2",
         "vue": "^2.5.17",
-        "vue-advanced-cropper": "vue-2",
+        "vue-advanced-cropper": "^2.8.1",
         "vuedraggable": "^4.1.0",
         "vuex": "^4.0.2"
     }
